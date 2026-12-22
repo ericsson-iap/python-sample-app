@@ -30,3 +30,18 @@ runs:
         fi
         echo "PASS: Environment variable names preserved correctly"
       shell: bash
+    - name: "Verify ASD file references match the renamed ASD file"
+      run: |
+        asd_file="valid-app-nameASD.yaml"
+        if [ ! -f "csar/OtherDefinitions/ASD/${asd_file}" ]; then
+          echo "FAIL: ${asd_file} was not created"
+          exit 1
+        fi
+        for ref in csar/Metadata/Tosca.meta csar/Definitions/AppDescriptor.yaml; do
+          if ! grep -q "${asd_file}" "$ref"; then
+            echo "FAIL: ${ref} does not reference ${asd_file}"
+            exit 1
+          fi
+        done
+        echo "PASS: ASD references match the renamed file"
+      shell: bash

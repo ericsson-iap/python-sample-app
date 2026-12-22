@@ -118,11 +118,14 @@ script_file=$(basename "$0")
 
 echo -e "\nReplacing '$CURRENT_APP_NAME' with '$APP_NAME'...\n"
 
+# Marker keeps ${CURRENT_APP_NAME}SPACE (e.g. APP_NAMESPACE) from being renamed by the sed below
+KEEP_MARKER="@@KEEP_NAMESPACE@@"
+
 echo -e "${YELLOW}Updating file contents...${DEFAULT}"
 for path in "${INPUT_PATHS[@]}"; do
   grep -rl "$CURRENT_APP_NAME" "$path" | while read -r file; do
     if [[ $(basename "$file") != "$script_file" && $(basename "$file") != docker.tar* ]]; then
-      wsl_safe_sed_replace "s/(^|[^a-zA-Z0-9_])${CURRENT_APP_NAME}([^a-zA-Z0-9_]|$)/\1${APP_NAME}\2/g" "$file"
+      wsl_safe_sed_replace "s/${CURRENT_APP_NAME}SPACE/${KEEP_MARKER}/g; s/(^|[^a-zA-Z0-9_])${CURRENT_APP_NAME}/\1${APP_NAME}/g; s/${KEEP_MARKER}/${CURRENT_APP_NAME}SPACE/g" "$file"
     fi
   done
 done
